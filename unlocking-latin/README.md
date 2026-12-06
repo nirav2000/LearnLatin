@@ -1,0 +1,19 @@
+# Unlocking Latin v1.0.0
+
+Original adult beginner course inspired by incremental sentence construction, not a reproduction of a published course. Hosted independently at `/LearnLatin/unlocking-latin/`, with its own storage, route, manifest and service-worker scope. No modifications to Sai's learner data.
+
+- 10 chapters, 35 incremental teaching blocks, 119 authored sentence models (some older sentences intentionally recur).
+- Two distinct unaided production targets normally unlock the next block; fewer where the bank has fewer distinct models. Short sessions, model repair, varied prompts, held-out new combinations, review at days 1/3/7/14/30.
+- Accuracy, independence, seven-day delayed retention and held-out combination evidence are displayed separately. These are practice metrics, not formal proficiency or GCSE certification.
+- Classical Latin, optional macrons, curated alternative translations and simple flexible word order. Unrecognised valid alternatives may be flagged unscored.
+- Local-first; optional sign-in with existing authorised parent account and separate `adult-latin` Firestore learner. Owner-scoped immutable records. Guest history is not automatically imported. No rules or passwords changed.
+- No paid API, and no substitute pronunciation voice: audio plays only if an actual Latin voice is installed. A written pronunciation guide is included.
+- JSON export includes all current-profile events.
+
+## Verification
+
+Run `node --test unlocking-latin/engine.test.mjs` from repository root. Live device acceptance and authenticated cloud permissions must still be verified. An SVG app icon and standalone manifest are included; device-specific home-screen icon treatment may vary.
+
+## Future course expansion
+
+Third declension, additional conjugations, irregular verbs, participles, subordinate clauses, authentic reading and GCSE mapping are not yet covered.
