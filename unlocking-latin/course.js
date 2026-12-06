@@ -1,4 +1,4 @@
-// Original adult beginner curriculum. Models use Classical Latin without optional macrons.
+// Original adult beginner curriculum; explicit form introductions precede canonical production prompts.
 export const COURSE = [
   {
     "title": "First expressions",
@@ -23,7 +23,10 @@ export const COURSE = [
             "la": "amo",
             "alt": []
           }
-        ]
+        ],
+        "forms": {
+          "amo": "I love"
+        }
       },
       {
         "id": "non",
@@ -43,7 +46,10 @@ export const COURSE = [
             "la": "amo",
             "alt": []
           }
-        ]
+        ],
+        "forms": {
+          "non": "not"
+        }
       },
       {
         "id": "te",
@@ -74,7 +80,10 @@ export const COURSE = [
             "la": "non amo",
             "alt": []
           }
-        ]
+        ],
+        "forms": {
+          "te": "you (object)"
+        }
       },
       {
         "id": "video",
@@ -113,7 +122,10 @@ export const COURSE = [
               "amo te"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "video": "I see"
+        }
       }
     ]
   },
@@ -125,7 +137,7 @@ export const COURSE = [
       {
         "id": "volo",
         "title": "volo · I want",
-        "note": "Volō means I want. A following infinitive can tell us what you want to do.",
+        "note": "Volō means I want. Nōn volō means I do not want. You can add an infinitive to say what you want to do.",
         "bridge": "velle → French vouloir (historically related through Late Latin forms); volition.",
         "rows": [
           {
@@ -140,12 +152,15 @@ export const COURSE = [
             "la": "non volo",
             "alt": []
           }
-        ]
+        ],
+        "forms": {
+          "volo": "I want"
+        }
       },
       {
         "id": "amare",
         "title": "amare · to love",
-        "note": "Amāre is an infinitive: to love. Volō supplies the person; amāre names the action.",
+        "note": "Amāre is an infinitive: to love. Volō supplies the person; amāre names the action. Keep nōn with volō to say I do not want to love.",
         "bridge": "amāre → aimer; amorous.",
         "rows": [
           {
@@ -168,19 +183,22 @@ export const COURSE = [
           {
             "id": "amare-2",
             "en": "I do not want to love",
-            "la": "amare nolo",
+            "la": "amare non volo",
             "alt": [
-              "nolo amare",
               "non volo amare",
-              "amare non volo"
+              "amare nolo",
+              "nolo amare"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "amare": "to love"
+        }
       },
       {
         "id": "videre",
         "title": "videre · to see",
-        "note": "Swap amāre for vidēre. The structure stays the same.",
+        "note": "Swap amāre (to love) for vidēre (to see). Keep the same pattern: volō for I want, nōn volō for I do not want.",
         "bridge": "vidēre → voir; visible.",
         "rows": [
           {
@@ -203,14 +221,19 @@ export const COURSE = [
           {
             "id": "videre-2",
             "en": "I do not want to see you",
-            "la": "te videre nolo",
+            "la": "te videre non volo",
             "alt": [
-              "nolo te videre",
               "non volo te videre",
-              "te videre non volo"
+              "te non volo videre",
+              "te videre nolo",
+              "nolo te videre",
+              "te nolo videre"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "videre": "to see"
+        }
       },
       {
         "id": "possum",
@@ -252,7 +275,10 @@ export const COURSE = [
               "possum videre"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "possum": "I can"
+        }
       }
     ]
   },
@@ -301,7 +327,11 @@ export const COURSE = [
               "non possum audire"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "audio": "I hear",
+          "audire": "to hear"
+        }
       },
       {
         "id": "et",
@@ -341,7 +371,10 @@ export const COURSE = [
               "amo et video te"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "et": "and"
+        }
       },
       {
         "id": "sed",
@@ -377,7 +410,10 @@ export const COURSE = [
               "te audio sed non video te"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "sed": "but"
+        }
       },
       {
         "id": "hodie",
@@ -416,7 +452,10 @@ export const COURSE = [
               "te videre volo hodie"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "hodie": "today"
+        }
       }
     ]
   },
@@ -462,7 +501,11 @@ export const COURSE = [
             "la": "amat",
             "alt": []
           }
-        ]
+        ],
+        "forms": {
+          "amat": "he/she loves",
+          "videt": "he/she sees"
+        }
       },
       {
         "id": "puella",
@@ -510,7 +553,11 @@ export const COURSE = [
               "amo puellam"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "puella": "girl (subject)",
+          "puellam": "girl (object)"
+        }
       },
       {
         "id": "puer",
@@ -562,7 +609,11 @@ export const COURSE = [
               "amat puellam puer"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "puer": "boy (subject)",
+          "puerum": "boy (object)"
+        }
       },
       {
         "id": "aqua",
@@ -602,7 +653,11 @@ export const COURSE = [
               "videt aquam puella"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "aqua": "water (subject)",
+          "aquam": "water (object)"
+        }
       }
     ]
   },
@@ -658,12 +713,17 @@ export const COURSE = [
               "portat aquam puer"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "porto": "I carry",
+          "portare": "to carry",
+          "portat": "he/she carries"
+        }
       },
       {
         "id": "second",
         "title": "amas / vides / portas · you",
-        "note": "The singular subject 'you' often appears in the verb ending -s. Tē is still the object 'you'.",
+        "note": "The singular subject 'you' often appears in the verb ending -s. Compare videō → vidēs (you see), portō → portās (you carry), amō → amās (you love). Tē is still the object 'you'.",
         "bridge": "Compare French tu aimes, tu vois, tu portes.",
         "rows": [
           {
@@ -706,12 +766,17 @@ export const COURSE = [
               "tu vides aquam"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "vides": "you see",
+          "portas": "you carry",
+          "amas": "you love"
+        }
       },
       {
         "id": "plural",
         "title": "amamus / videmus / portamus · we",
-        "note": "-mus signals we. The stem vowel changes with the conjugation. We do not need nōs as the subject.",
+        "note": "The ending -mus signals we. Compare portō → portāmus (we carry), videō → vidēmus (we see), amō → amāmus (we love). A separate subject pronoun is not necessary.",
         "bridge": "Compare French nous aimons, nous voyons, nous portons.",
         "rows": [
           {
@@ -750,7 +815,12 @@ export const COURSE = [
               "nos puerum videmus"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "portamus": "we carry",
+          "videmus": "we see",
+          "amamus": "we love"
+        }
       },
       {
         "id": "they",
@@ -794,7 +864,14 @@ export const COURSE = [
               "vident puerum puellae"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "puellae": "girls (subject)",
+          "pueri": "boys (subject)",
+          "amant": "they love",
+          "vident": "they see",
+          "portant": "they carry"
+        }
       }
     ]
   },
@@ -850,7 +927,13 @@ export const COURSE = [
               "est puer hic"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "sum": "I am",
+          "es": "you are",
+          "est": "he/she/it is",
+          "hic": "here"
+        }
       },
       {
         "id": "bonus",
@@ -894,7 +977,11 @@ export const COURSE = [
               "est bona aqua"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "bonus": "good (masculine subject)",
+          "bona": "good (feminine subject)"
+        }
       },
       {
         "id": "bonum",
@@ -932,7 +1019,11 @@ export const COURSE = [
               "porto bonam aquam"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "bonum": "good (masculine object)",
+          "bonam": "good (feminine object)"
+        }
       }
     ]
   },
@@ -987,12 +1078,18 @@ export const COURSE = [
               "videt te amica"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "amicus": "male friend (subject)",
+          "amicum": "male friend (object)",
+          "amica": "female friend (subject)",
+          "amicam": "female friend (object)"
+        }
       },
       {
         "id": "genitive",
         "title": "puellae / pueri · of the girl / boy",
-        "note": "A genitive identifies a possessor or relationship: amīcus puellae = the girl's friend. The ending -ae can also be a plural subject or a dative in another context.",
+        "note": "A genitive identifies a possessor or relationship: puellae = of the girl, puerī = of the boy in this pattern. Amīcus puellae means the girl's friend. The ending -ae can have other roles.",
         "bridge": "Compare French l’ami de la fille; English the girl's friend.",
         "rows": [
           {
@@ -1025,7 +1122,11 @@ export const COURSE = [
               "amicus puellae est hic"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "puellae": "of the girl",
+          "pueri": "of the boy"
+        }
       },
       {
         "id": "dative",
@@ -1069,7 +1170,13 @@ export const COURSE = [
               "puer dat puellae aquam"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "puellae": "to the girl",
+          "puero": "to the boy",
+          "do": "I give",
+          "dat": "he/she gives"
+        }
       }
     ]
   },
@@ -1114,7 +1221,12 @@ export const COURSE = [
               "porto aquam cum puero"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "cum": "with",
+          "puella": "girl (ablative after cum)",
+          "puero": "boy (ablative after cum)"
+        }
       },
       {
         "id": "in",
@@ -1154,7 +1266,11 @@ export const COURSE = [
               "est in villa puer"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "in": "in (location)",
+          "villa": "house (after in)"
+        }
       },
       {
         "id": "eo",
@@ -1200,7 +1316,14 @@ export const COURSE = [
               "in villam possum ire"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "eo": "I go",
+          "ire": "to go",
+          "it": "he/she goes",
+          "ad": "to/towards",
+          "villam": "house (after ad or in for motion)"
+        }
       }
     ]
   },
@@ -1252,12 +1375,18 @@ export const COURSE = [
               "vidi puerum"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "heri": "yesterday",
+          "vidi": "I saw/have seen",
+          "audivi": "I heard/have heard",
+          "amavi": "I loved/have loved"
+        }
       },
       {
         "id": "imperfect",
         "title": "amabam / videbam / portabam · was doing",
-        "note": "The imperfect describes an ongoing or habitual past action. Compare vīdī (I saw) with vidēbam (I was seeing / used to see).",
+        "note": "The imperfect describes an ongoing or habitual past action. Portābam = I was carrying; vidēbam = I used to see; amābam = I used to love. Compare vīdī (I saw).",
         "bridge": "Compare French j’aimais, je voyais, je portais.",
         "rows": [
           {
@@ -1294,12 +1423,17 @@ export const COURSE = [
               "aquam portabam heri"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "portabam": "I was carrying",
+          "videbam": "I used to see",
+          "amabam": "I used to love"
+        }
       },
       {
         "id": "future",
         "title": "amabo / videbo / portabo · will do",
-        "note": "These first- and second-conjugation future forms use -bō. Crās = tomorrow. Other conjugations form the future differently.",
+        "note": "These first- and second-conjugation future forms use -bō: vidēbō (I will see), portābō (I will carry), amābō (I will love). Crās means tomorrow.",
         "bridge": "Compare French j’aimerai, je verrai, je porterai.",
         "rows": [
           {
@@ -1339,7 +1473,13 @@ export const COURSE = [
               "aquam portabo cras"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "cras": "tomorrow",
+          "videbo": "I will see",
+          "portabo": "I will carry",
+          "amabo": "I will love"
+        }
       }
     ]
   },
@@ -1386,7 +1526,10 @@ export const COURSE = [
               "ubi est amicus"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "ubi": "where?"
+        }
       },
       {
         "id": "quid",
@@ -1418,7 +1561,10 @@ export const COURSE = [
               "quid ego video"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "quid": "what?"
+        }
       },
       {
         "id": "cur",
@@ -1461,7 +1607,11 @@ export const COURSE = [
               "cur vides puerum"
             ]
           }
-        ]
+        ],
+        "forms": {
+          "cur": "why?",
+          "quia": "because"
+        }
       }
     ]
   }

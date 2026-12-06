@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const load=async name=>import('data:text/javascript;base64,'+Buffer.from(await readFile(new URL(name,import.meta.url))).toString('base64'));
 const {COURSE}=await load('./course.js');
-const {choose,grade,metrics,blocksOf,passBlock,taughtAt,reviewDue,effectiveEvents,DAY,pickRow,unlockedCount,builderChoices,rapidRows}=await load('./engine.js');
+const {choose,grade,metrics,blocksOf,passBlock,taughtAt,reviewDue,effectiveEvents,DAY,pickRow,unlockedCount,builderChoices,rapidRows,courseIssues,introducedForms,missingForms,displayAnswer,answerParts}=await load('./engine.js');
 test('all 35 blocks advance using distinct independent models, without loops',()=>{
  let events=[],now=1000000,transfers=0;
  for(let i=0;i<300;i++){
@@ -43,3 +43,23 @@ test('grammar familiarity only hides the inline gloss and links remain',()=>{
  const a=annotate('An infinitive <test>',esc);assert.ok(a.includes('data-concept="infinitive"'));assert.ok(a.includes('inline-gloss'));assert.ok(a.includes('&lt;test>'));
  const b=annotate('An infinitive',esc,new Set(['infinitive']));assert.ok(b.includes('data-concept="infinitive"'));assert.ok(!b.includes('inline-gloss'));assert.ok(CONCEPTS.object[2].includes('I love you'));assert.deepEqual(readPrefs({getItem:()=>null}),{focus:true,autoplay:true,theme:'dark'});
 });
+
+test('all canonical course rows use previously or explicitly introduced forms',()=>assert.deepEqual(courseIssues(COURSE),[]));
+test('negative want accepts and displays the learner response',()=>{
+ const b=blocksOf(COURSE).find(b=>b.id==='amare'),r=b.rows.at(-1),typed='non volo amare';
+ assert.equal(r.la,'amare non volo');assert.ok(grade(r,typed));assert.ok(grade(r,'nolo amare'));assert.ok(!grade(r,'non volo'));
+ assert.equal(displayAnswer(r,typed,true).la,typed);assert.equal(displayAnswer(r,'wrong',false).la,r.la);
+ assert.deepEqual(answerParts(COURSE,b,typed).map(p=>p.meaning),['not','I want','to love']);
+ assert.ok(answerParts(COURSE,b,'nolo amare')[0].meaning.includes('nōn volō'));
+ const v=blocksOf(COURSE).find(b=>b.id==='videre').rows.at(-1);assert.ok(grade(v,'non volo te videre'));assert.ok(!v.la.includes('nolo'));
+});
+test('adaptive questions never require an unintroduced canonical form',()=>{
+ let events=[],now=1000000,transfers=0;
+ for(let i=0;i<300;i++){const q=choose(COURSE,events,now);if(q.kind==='complete'){assert.ok(transfers>=20);return}
+  if(q.kind==='teach')events.push({id:'t'+i,kind:'teach',block:q.block.id,at:now++});
+  else {assert.equal(q.kind,'question');assert.deepEqual(missingForms(q.row,introducedForms(COURSE,events)),[]);events.push({id:'a'+i,kind:'answer',block:q.block.id,row:q.row.id,model:q.row.la,at:now++,correct:true,help:false,direction:'produce',phase:q.phase,interval:q.interval,taughtAt:taughtAt(events,q.block)});if(q.phase==='transfer')transfers++}
+ }assert.fail('Did not finish');
+});
+test('direct entry cannot skip untaught prerequisites',()=>{const q=choose(COURSE,[],0,'future');assert.equal(q.kind,'teach');assert.equal(q.block.id,'amo')});
+test('historical canonical corrections do not double count',()=>{const e={kind:'answer',correct:true,help:false,direction:'produce',row:'amare-2',model:'amare nolo',id:'old'},f={...e,id:'new',model:'amare non volo'};assert.equal(unlockedCount([e,f],COURSE),1)});
+test('glosses respect sentence roles',()=>{const blocks=blocksOf(COURSE),b=id=>blocks.find(x=>x.id===id);assert.equal(answerParts(COURSE,b('genitive'),'amicum puellae video')[1].meaning,"of the girl / the girl's");assert.equal(answerParts(COURSE,b('dative'),'puellae aquam do')[0].meaning,'to the girl');assert.equal(answerParts(COURSE,b('they'),'puellae aquam portant')[0].meaning,'girls (subject)');assert.equal(answerParts(COURSE,b('eo'),'in villam ire possum')[0].meaning,'into')});

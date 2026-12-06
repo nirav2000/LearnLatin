@@ -1,4 +1,4 @@
-# Unlocking Latin v1.1.0
+# Unlocking Latin v1.1.2
 
 Original adult beginner course inspired by incremental sentence construction, not a reproduction of a published course. Hosted independently at `/LearnLatin/unlocking-latin/`, with its own storage, route, manifest and service-worker scope. No modifications to Sai's learner data.
 
@@ -20,3 +20,7 @@ Third declension, additional conjugations, irregular verbs, participles, subordi
 ## v1.1.0 — Hybrid learning flow
 
 Tap teaching and feedback cards to advance, integrated audio icons, larger teaching notes, layered contextual grammar, and optional word connections. The builder swaps one component at a time using authored practice models and independently demonstrated prior examples, excluding reserved transfer rows. Quick recall and self-marked grammar familiarity never count towards independent mastery. The counter measures distinct independently produced expressions, not theoretical combinations. Focus mode and autoplay default on; dark/light and audio preferences are device-local. Account, history keys, course, independent pass thresholds and spaced review intervals are preserved. Slow/assisted evidence is prioritised at review. Device audio, layout and cloud sync still need live acceptance testing.
+
+## v1.1.2 — Teach before testing
+
+Corrected the two negative-want transfer models to use nōn volō; nōlō remains accepted and is explained when used. All 35 blocks explicitly introduce their required forms, with clearer explanations of inflections. Practice, retrieval and transfer check introduced vocabulary; later block entry teaches missing earlier prerequisites. Feedback and session history display the actual accepted answer with contextual word glosses and optional grammar detail. Historical events and row IDs are unchanged; the counter resolves old model IDs to canonical expressions. The vocabulary audit and simulations are regression checks, not proof of linguistic mastery or full grammar coverage.
