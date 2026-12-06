@@ -1,4 +1,4 @@
-# Unlocking Latin v1.1.4
+# Unlocking Latin v1.1.5
 
 Original adult beginner course inspired by incremental sentence construction, not a reproduction of a published course. Hosted independently at `/LearnLatin/unlocking-latin/`, with its own storage, route, manifest and service-worker scope. No modifications to Sai's learner data.
 
@@ -32,3 +32,7 @@ Correct feedback shows the exact learner expression first, then at most one cura
 ## v1.1.4 — Visible sentence-builder choices
 
 The dropdown is replaced by Latin word cards with contextual English glosses and grouped, visible choice chips. Each substitution updates the entire expression, its translation and changed-word highlight, without advancing or scoring the teaching card. Available choices remain existing authored practice expressions or independently demonstrated prior ones; no untaught words or reserved transfer prompts are generated. This is single-component substitution, not arbitrary combinations of all chips.
+
+## v1.1.5 — Adaptive correction
+
+Incorrect answers are aligned to the closest taught accepted model. Recognised single-form mistakes receive an explicit rule, highlighted correction and form contrast; unclear differences receive neutral feedback. Optional guided two-choice checks use taught practice sentences, preferably a different example, and allow at most two attempts. They are logged separately and never count as independent mastery. Completed repairs prevent a redundant generic repair; failed transfer prompts receive one later independent follow-up after other questions or a day. Correct answers and alternative explanations remain unchanged. This is a bounded rule-based diagnosis, not a full Latin parser.

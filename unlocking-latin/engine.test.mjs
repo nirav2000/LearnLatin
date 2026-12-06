@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const load=async name=>import('data:text/javascript;base64,'+Buffer.from(await readFile(new URL(name,import.meta.url))).toString('base64'));
 const {COURSE}=await load('./course.js');
-const {choose,grade,metrics,blocksOf,passBlock,taughtAt,reviewDue,effectiveEvents,DAY,pickRow,unlockedCount,builderChoices,rapidRows,courseIssues,introducedForms,missingForms,displayAnswer,answerParts,alternativeFeedback}=await load('./engine.js');
+const {choose,grade,metrics,blocksOf,passBlock,taughtAt,reviewDue,effectiveEvents,DAY,pickRow,unlockedCount,builderChoices,rapidRows,courseIssues,introducedForms,missingForms,displayAnswer,answerParts,alternativeFeedback,alignAnswer,diagnoseMistake,correctionCheck}=await load('./engine.js');
 test('all 35 blocks advance using distinct independent models, without loops',()=>{
  let events=[],now=1000000,transfers=0;
  for(let i=0;i<300;i++){
@@ -86,4 +86,27 @@ test('builder chips group actual substitutions and track a single selected expre
  assert.equal(builderGroupLabel(groups[0]),'Who receives the action?');assert.equal(builderGroupLabel(groups[1]),'Change the action');
  assert.deepEqual(groups[0].choices.map(c=>c.selected),[true,false]);assert.deepEqual(groups[1].choices.map(c=>c.selected),[false,true]);
  assert.deepEqual(groups[0].choices[1].words,[]);assert.deepEqual(groups[1].choices[1].words,['amare']);
+});
+
+const taughtThrough=id=>{const all=blocksOf(COURSE);return all.slice(0,all.findIndex(b=>b.id===id)+1).map((b,i)=>({id:'t'+i,kind:'teach',block:b.id,at:i+1}))};
+test('finite versus infinitive uses a different taught verb for its check',()=>{
+ const b=blocksOf(COURSE).find(b=>b.id==='videre'),r=b.rows[0],events=taughtThrough('videre'),d=diagnoseMistake(COURSE,b,r,'te video volo',events);
+ assert.equal(d.kind,'infinitive');assert.equal(d.from,'video');assert.equal(d.to,'videre');assert.equal(d.alignment.cost,1);
+ const q=correctionCheck(COURSE,events,b,r,d);assert.ok(q.newSentence);assert.ok(q.la.includes('amare'));assert.ok(q.options.some(o=>o.word==='amo'&&!o.correct));assert.equal(q.options.filter(o=>o.correct).length,1);assert.equal(diagnoseMistake(COURSE,b,r,'volo te videre',events),null);
+});
+test('diagnoses missing negation, different tense and uncertain multiword errors',()=>{
+ const all=blocksOf(COURSE),b=all.find(b=>b.id==='video'),r=b.rows[1];assert.equal(diagnoseMistake(COURSE,b,r,'te video',taughtThrough('video')).kind,'negation');
+ const f=all.find(b=>b.id==='future');assert.equal(diagnoseMistake(COURSE,f,f.rows[0],'cras te video',taughtThrough('future')).kind,'tense');
+ assert.equal(diagnoseMistake(COURSE,b,r,'unknown random words',taughtThrough('video')).kind,'multiple');
+});
+test('guided checks never alter independent accuracy or unlock expressions',()=>{
+ const events=[{id:'c',kind:'correction-check',correct:true,help:true,block:'amo',row:'amo-0',model:'amo',at:10}];assert.equal(metrics(COURSE,events).accuracy.total,0);assert.equal(unlockedCount(events,COURSE),0);
+});
+test('completed repair prevents redundant generic repair',()=>{
+ const b=blocksOf(COURSE)[0],r=b.rows[0],events=[{id:'t',kind:'teach',block:b.id,at:1},{id:'a',kind:'answer',block:b.id,row:r.id,at:2,correct:false,help:false,phase:'practice',direction:'produce',response:'x'},{id:'p',kind:'repair',block:b.id,row:r.id,at:3,sourceEvent:'a'},{id:'c',kind:'correction-check',block:b.id,row:r.id,at:4,correct:true,help:true}];assert.equal(choose(COURSE,events,5).kind,'question');
+});
+test('failed transfer receives a later independent followup only once',()=>{
+ const b=blocksOf(COURSE).find(b=>b.id==='amare'),r=b.rows.at(-1),events=taughtThrough('amare'),e={id:'failed',kind:'answer',block:b.id,row:r.id,phase:'transfer',at:100,correct:false,help:false,direction:'produce',model:r.la,response:'amo non volo'};
+ events.push(e);assert.notEqual(choose(COURSE,events,101).phase,'followup');const q=choose(COURSE,events,100+DAY);assert.equal(q.phase,'followup');assert.equal(q.followupOf,e.id);
+ events.push({id:'retry',kind:'answer',block:q.block.id,row:q.row.id,phase:'followup',followupOf:e.id,at:101+DAY,correct:false,help:false,direction:'produce'});assert.notEqual(choose(COURSE,events,102+DAY).phase,'followup');
 });
