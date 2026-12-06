@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const load=async name=>import('data:text/javascript;base64,'+Buffer.from(await readFile(new URL(name,import.meta.url))).toString('base64'));
 const {COURSE}=await load('./course.js');
-const {choose,grade,metrics,blocksOf,passBlock,taughtAt,reviewDue,effectiveEvents,DAY}=await load('./engine.js');
+const {choose,grade,metrics,blocksOf,passBlock,taughtAt,reviewDue,effectiveEvents,DAY,pickRow,unlockedCount,builderChoices,rapidRows}=await load('./engine.js');
 test('all 35 blocks advance using distinct independent models, without loops',()=>{
  let events=[],now=1000000,transfers=0;
  for(let i=0;i<300;i++){
@@ -23,3 +23,23 @@ test('assisted attempts do not pass a block and reviews are delayed',()=>{
  assert.ok(!passBlock(events,b));events[1].help=false;assert.ok(passBlock(events,b));assert.equal(reviewDue(events,b,at+DAY-1),null);assert.equal(reviewDue(events,b,at+DAY).stage,1);assert.equal(metrics(COURSE,events).retention.total,0);
 });
 test('flagged alternatives preserve original evidence but exclude it from score',()=>{assert.equal(effectiveEvents([{id:'a',kind:'answer'},{id:'u',kind:'ungraded',supersedes:'a'}]).length,1)});
+
+const {annotate,changes,readPrefs,CONCEPTS}=await load('./hybrid.js');
+test('fast independent production moves to a different expression and counts once',()=>{
+ const b=blocksOf(COURSE).find(b=>b.id==='video'),r=b.rows[0],e={id:'a',at:1,kind:'answer',block:b.id,row:r.id,model:r.la,correct:true,help:false,direction:'produce',ms:1800};
+ assert.notEqual(pickRow(b.rows,[e],b,'practice').id,r.id);
+ assert.equal(unlockedCount([e,{...e,id:'b',at:2},{...e,id:'c',kind:'rapid'},{...e,id:'d',help:true}]),1);
+});
+test('builder only swaps authored practice or independently demonstrated prior models',()=>{
+ const b=blocksOf(COURSE).find(b=>b.id==='video'),earlier=blocksOf(COURSE).find(b=>b.id==='te'),r=earlier.rows[0],e={id:'a',at:1,kind:'answer',block:earlier.id,row:r.id,model:r.la,correct:true,help:false,direction:'produce',ms:1800};
+ assert.ok(!builderChoices(COURSE,[],b).some(x=>x.la===r.la));assert.ok(builderChoices(COURSE,[e],b).some(x=>x.la===r.la));assert.ok(builderChoices(COURSE,[e],b).every(x=>x.id!==b.rows.at(-1).id));assert.deepEqual(changes('te video','te amo').to,['amo']);
+});
+test('quick recall is limited to taught models and cannot count as independent production',()=>{
+ const b=blocksOf(COURSE)[0],e={id:'t',at:1,kind:'teach',block:b.id},deck=rapidRows(COURSE,[e]);assert.equal(deck.length,1);assert.equal(deck[0].block.id,b.id);
+ const recall={id:'r',at:2,kind:'rapid',block:b.id,row:b.rows[0].id,model:b.rows[0].la,result:'remembered'};assert.equal(unlockedCount([e,recall]),0);assert.equal(passBlock([e,recall],b),false);assert.equal(metrics(COURSE,[e,recall]).accuracy.total,0);
+});
+test('grammar familiarity only hides the inline gloss and links remain',()=>{
+ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+ const a=annotate('An infinitive <test>',esc);assert.ok(a.includes('data-concept="infinitive"'));assert.ok(a.includes('inline-gloss'));assert.ok(a.includes('&lt;test>'));
+ const b=annotate('An infinitive',esc,new Set(['infinitive']));assert.ok(b.includes('data-concept="infinitive"'));assert.ok(!b.includes('inline-gloss'));assert.ok(CONCEPTS.object[2].includes('I love you'));assert.deepEqual(readPrefs({getItem:()=>null}),{focus:true,autoplay:true,theme:'dark'});
+});

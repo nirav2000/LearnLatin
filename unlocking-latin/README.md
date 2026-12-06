@@ -1,4 +1,4 @@
-# Unlocking Latin v1.0.0
+# Unlocking Latin v1.1.0
 
 Original adult beginner course inspired by incremental sentence construction, not a reproduction of a published course. Hosted independently at `/LearnLatin/unlocking-latin/`, with its own storage, route, manifest and service-worker scope. No modifications to Sai's learner data.
 
@@ -17,3 +17,6 @@ Run `node --test unlocking-latin/engine.test.mjs` from repository root. Live dev
 ## Future course expansion
 
 Third declension, additional conjugations, irregular verbs, participles, subordinate clauses, authentic reading and GCSE mapping are not yet covered.
+## v1.1.0 — Hybrid learning flow
+
+Tap teaching and feedback cards to advance, integrated audio icons, larger teaching notes, layered contextual grammar, and optional word connections. The builder swaps one component at a time using authored practice models and independently demonstrated prior examples, excluding reserved transfer rows. Quick recall and self-marked grammar familiarity never count towards independent mastery. The counter measures distinct independently produced expressions, not theoretical combinations. Focus mode and autoplay default on; dark/light and audio preferences are device-local. Account, history keys, course, independent pass thresholds and spaced review intervals are preserved. Slow/assisted evidence is prioritised at review. Device audio, layout and cloud sync still need live acceptance testing.

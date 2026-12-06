@@ -31,8 +31,16 @@ export function nextBlock(course,events){return blocksOf(course).find(b=>!passBl
 
 export function reviewDue(events,block,now){const t=taughtAt(events,block);if(t===null||!passBlock(events,block))return null;const done=new Set(history(events,block).filter(e=>e.kind==="answer"&&e.phase==="retrieval"&&independent(e)&&e.at>=t+(e.interval||0)*DAY).map(e=>e.interval));const stage=[1,3,7,14,30].find(d=>!done.has(d));if(!stage)return null;const last=history(events,block).filter(e=>e.phase==="retrieval"&&e.interval===stage).at(-1);const date=Math.max(t+stage*DAY,last&&!independent(last)?last.at+3600000:0);return date<=now?{stage,date}:null}
 
-export function pickRow(rows,events,block,phase){const h=history(events,block).filter(e=>e.kind==="answer");const recent=new Set(byTime(events).filter(e=>e.kind==="answer").slice(-3).map(e=>e.row));return [...rows].sort((a,b)=>{const count=r=>h.filter(e=>e.row===r.id).length;const wins=r=>h.filter(e=>e.row===r.id&&e.direction==="produce"&&independent(e)).length;const was=r=>Number(recent.has(r.id));const score=r=>phase==="practice"?wins(r)*10+was(r)*3+count(r):was(r)*10+count(r);return score(a)-score(b)||a.id.localeCompare(b.id)})[0]}
-
+export function pickRow(rows,events,block,phase){
+ const all=byTime(effectiveEvents(events)).filter(e=>e.kind==="answer"),local=history(events,block).filter(e=>e.kind==="answer"),recent=all.slice(-4),seen=new Set();
+ const candidates=rows.filter(r=>{const k=productionKey(r);if(seen.has(k))return false;seen.add(k);return true});
+ function score(r){const k=productionKey(r),matches=e=>e.block===block.id?(e.row===r.id||normalize(e.model)===k):normalize(e.model)===k;
+ const own=local.filter(matches),global=all.filter(matches),last=global.at(-1),wins=own.filter(e=>e.direction==="produce"&&independent(e)).length;
+ const known=global.some(e=>e.direction==="produce"&&independent(e)),repeated=recent.some(matches),fast=last&&independent(last)&&Number.isFinite(last.ms)&&last.ms<=Math.max(6000,2500*k.split(" ").length+3000);
+ return phase==="practice"?wins*100+Number(known)*12+Number(repeated)*20+own.length+(last&&!last.correct?-2:0):Number(repeated)*30+Number(!!fast)*12+Number(!!last&&independent(last))*4+global.length*.2;
+ }
+ return candidates.sort((a,b)=>score(a)-score(b)||a.id.localeCompare(b.id))[0];
+}
 export function choose(course,events,now=Date.now(),focus=null){events=effectiveEvents(events);const blocks=blocksOf(course);const current=focus?blocks.find(b=>b.id===focus):nextBlock(course,events);const due=blocks.map(b=>({b,d:reviewDue(events,b,now)})).filter(x=>x.d).sort((a,b)=>a.d.date-b.d.date);const recent=byTime(events).filter(e=>e.kind==="answer").slice(-2);const reviewAllowed=!focus&&due.length&&(!current||recent.length===0||!recent.some(e=>e.phase==="retrieval"));if(reviewAllowed){const {b,d}=due[0];return {kind:"question",block:b,row:pickRow(practiceRows(b),events,b,"retrieval"),phase:"retrieval",interval:d.stage,direction:"produce"}}
 if(!focus){const limit=current?blocks.findIndex(b=>b.id===current.id):blocks.length;
  const prior=blocks.slice(0,limit);
@@ -42,3 +50,13 @@ if(current){if(taughtAt(events,current)===null)return {kind:"teach",block:curren
 return {kind:"complete"}}
 
 export function metrics(course,events){const answers=effectiveEvents(events).filter(e=>e.kind==="answer");const attempts=answers.filter(e=>e.direction==="produce");const ratio=a=>({correct:a.filter(e=>e.correct).length,total:a.length});const ind=a=>({correct:a.filter(independent).length,total:a.length});const retention=attempts.filter(e=>e.phase==="retrieval"&&e.interval>=7&&Number.isFinite(e.taughtAt)&&e.at-e.taughtAt>=7*DAY);const transfer=attempts.filter(e=>e.phase==="transfer");return {accuracy:ratio(attempts),independence:ind(attempts),retention:ind(retention),transfer:ind(transfer),passed:blocksOf(course).filter(b=>passBlock(events,b)).length,total:blocksOf(course).length,minutes:Math.round(attempts.reduce((s,e)=>s+(e.ms||0),0)/60000)}}
+
+export function unlockedCount(events){return new Set(effectiveEvents(events).filter(e=>e.direction==="produce"&&independent(e)&&e.model).map(e=>normalize(e.model)).filter(Boolean)).size}
+function changeSize(a,b){a=normalize(a).split(" ");b=normalize(b).split(" ");let l=0,r=0;while(l<Math.min(a.length,b.length)&&a[l]===b[l])l++;while(r<Math.min(a.length,b.length)-l&&a[a.length-1-r]===b[b.length-1-r])r++;return{shared:l+r,a:a.length-l-r,b:b.length-l-r}}
+// Only authored practice rows or independently demonstrated earlier models; no reserved transfer rows.
+export function builderChoices(course,events,block){
+ const base=practiceRows(block)[0],pool=[...practiceRows(block)],all=blocksOf(course),prior=all.slice(0,all.findIndex(b=>b.id===block.id));
+ for(const b of prior){const keys=distinctKeys(events,b);pool.push(...practiceRows(b).filter(r=>keys.has(productionKey(r))))}
+ const seen=new Set([productionKey(base)]),choices=[base];for(const r of pool){const k=productionKey(r),c=changeSize(base.la,r.la);if(seen.has(k)||!c.shared||c.a>1||c.b>1)continue;seen.add(k);choices.push(r);if(choices.length===6)break}return choices
+}
+export function rapidRows(course,events,limit=8){const list=[],seen=new Set(),all=effectiveEvents(events);for(const b of blocksOf(course)){if(taughtAt(all,b)===null)continue;for(const row of practiceRows(b)){const k=productionKey(row);if(seen.has(k))continue;seen.add(k);const h=all.filter(e=>(e.kind==="rapid"||e.kind==="answer")&&normalize(e.model)===k),last=byTime(h).at(-1);list.push({block:b,row,last:last?.at||0,again:last?.kind==="rapid"&&last.result==="again"})}}return list.sort((a,b)=>Number(b.again)-Number(a.again)||a.last-b.last||a.row.id.localeCompare(b.row.id)).slice(0,limit)}
