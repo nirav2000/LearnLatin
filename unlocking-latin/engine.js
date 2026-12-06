@@ -82,3 +82,29 @@ export function answerParts(course,block,expression){
  }
  return tokens.map((text,i)=>({text,meaning:gloss(normalized[i],i)}));
 }
+
+
+// Show one optional, meaning-preserving alternative, not an extra target.
+// Prefer an explained new construction over a merely reordered model.
+export function alternativeFeedback(block,shown){
+ const row=block.rows.find(r=>r.id===shown.id);if(!row)return null;
+ const actual=normalize(shown.la),candidates=[...new Set([row.la,...(row.alt||[])])].filter(v=>normalize(v)!==actual);
+ const tokens=words(actual),has=w=>tokens.includes(w);
+ const negativeWant=v=>/\bnon\s+volo\b/.test(normalize(v));
+ const nolo=v=>words(v).includes("nolo");
+ if(has("nolo")||negativeWant(actual)){
+  const other=candidates.find(v=>has("nolo")?negativeWant(v):nolo(v));
+  if(other)return {la:other,kind:"Negative want",rule:"Nōlō is the first-person form of a separate irregular verb meaning ‘I do not want’. In this expression, you can use nōlō instead of nōn volō; the action stays the same.",optional:!has("nolo")};
+ }
+ const sorted=s=>words(s).sort().join(" ");
+ const order=candidates.find(v=>sorted(v)===sorted(actual));
+ if(order){
+  const negative=has("non");
+  return {la:order,kind:negative?"Word order and negation":"Flexible word order",rule:negative?"Both of these word orders keep the same meaning here. Make sure nōn still negates the intended verb or idea.":"These two word orders preserve the grammatical roles and meaning here. Latin word order can be flexible, although emphasis may change.",optional:false};
+ }
+ const pronouns={ego:"I",tu:"you",nos:"we"};
+ for(const pronoun of Object.keys(pronouns)){if(!has(pronoun))continue;const without=tokens.filter(w=>w!==pronoun).sort().join(" "),other=candidates.find(v=>sorted(v)===without);
+  if(other)return {la:other,kind:"Implied subject",rule:"The verb ending already identifies the subject. The separate pronoun "+pronoun+" (‘"+pronouns[pronoun]+"’) can be included for emphasis or omitted here.",optional:false};
+ }
+ return null;
+}

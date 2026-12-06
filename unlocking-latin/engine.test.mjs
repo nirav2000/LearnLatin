@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const load=async name=>import('data:text/javascript;base64,'+Buffer.from(await readFile(new URL(name,import.meta.url))).toString('base64'));
 const {COURSE}=await load('./course.js');
-const {choose,grade,metrics,blocksOf,passBlock,taughtAt,reviewDue,effectiveEvents,DAY,pickRow,unlockedCount,builderChoices,rapidRows,courseIssues,introducedForms,missingForms,displayAnswer,answerParts}=await load('./engine.js');
+const {choose,grade,metrics,blocksOf,passBlock,taughtAt,reviewDue,effectiveEvents,DAY,pickRow,unlockedCount,builderChoices,rapidRows,courseIssues,introducedForms,missingForms,displayAnswer,answerParts,alternativeFeedback}=await load('./engine.js');
 test('all 35 blocks advance using distinct independent models, without loops',()=>{
  let events=[],now=1000000,transfers=0;
  for(let i=0;i<300;i++){
@@ -63,3 +63,17 @@ test('adaptive questions never require an unintroduced canonical form',()=>{
 test('direct entry cannot skip untaught prerequisites',()=>{const q=choose(COURSE,[],0,'future');assert.equal(q.kind,'teach');assert.equal(q.block.id,'amo')});
 test('historical canonical corrections do not double count',()=>{const e={kind:'answer',correct:true,help:false,direction:'produce',row:'amare-2',model:'amare nolo',id:'old'},f={...e,id:'new',model:'amare non volo'};assert.equal(unlockedCount([e,f],COURSE),1)});
 test('glosses respect sentence roles',()=>{const blocks=blocksOf(COURSE),b=id=>blocks.find(x=>x.id===id);assert.equal(answerParts(COURSE,b('genitive'),'amicum puellae video')[1].meaning,"of the girl / the girl's");assert.equal(answerParts(COURSE,b('dative'),'puellae aquam do')[0].meaning,'to the girl');assert.equal(answerParts(COURSE,b('they'),'puellae aquam portant')[0].meaning,'girls (subject)');assert.equal(answerParts(COURSE,b('eo'),'in villam ire possum')[0].meaning,'into')});
+
+test('another way prioritises the useful rule, not an unnecessary rearrangement',()=>{
+ const b=blocksOf(COURSE).find(b=>b.id==='amare'),r=b.rows.at(-1);
+ const a=alternativeFeedback(b,displayAnswer(r,'non volo amare',true));assert.equal(a.la,'amare nolo');assert.ok(a.rule.includes('irregular verb'));assert.equal(a.optional,true);
+ const reverse=alternativeFeedback(b,displayAnswer(r,'nolo amare',true));assert.ok(reverse.la.includes('non volo'));assert.equal(reverse.optional,false);
+ assert.ok(grade(r,a.la));assert.ok(grade(r,reverse.la));
+});
+test('word order and implied subject alternatives are grounded in the original row',()=>{
+ const b=blocksOf(COURSE).find(b=>b.id==='te'),r=b.rows[0];
+ assert.equal(alternativeFeedback(b,displayAnswer(r,'te amo',true)).la,'amo te');
+ const a=alternativeFeedback(b,displayAnswer(r,'ego te amo',true));assert.ok(a.rule.includes('verb ending'));assert.ok(grade(r,a.la));
+ const v=blocksOf(COURSE).find(b=>b.id==='volo'),neg=v.rows.find(r=>r.id==='volo-1');
+ assert.equal(alternativeFeedback(v,neg).la,'nolo');assert.ok(grade(neg,'nolo'));assert.equal(neg.la,'non volo');
+});

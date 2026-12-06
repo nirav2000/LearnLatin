@@ -150,7 +150,9 @@ export const COURSE = [
             "id": "volo-1",
             "en": "I do not want",
             "la": "non volo",
-            "alt": []
+            "alt": [
+              "nolo"
+            ]
           }
         ],
         "forms": {
