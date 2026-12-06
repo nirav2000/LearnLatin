@@ -77,3 +77,13 @@ test('word order and implied subject alternatives are grounded in the original r
  const v=blocksOf(COURSE).find(b=>b.id==='volo'),neg=v.rows.find(r=>r.id==='volo-1');
  assert.equal(alternativeFeedback(v,neg).la,'nolo');assert.ok(grade(neg,'nolo'));assert.equal(neg.la,'non volo');
 });
+
+test('builder chips group actual substitutions and track a single selected expression',async()=>{
+ const {builderGroups,builderGroupLabel}=await load('./hybrid.js');
+ const base={id:'base',la:'te videre volo',en:'I want to see you'},noObject={id:'no-object',la:'videre volo',en:'I want to see'},love={id:'love',la:'te amare volo',en:'I want to love you'};
+ const groups=builderGroups(base,[base,noObject,love],love);
+ assert.equal(groups.length,2);
+ assert.equal(builderGroupLabel(groups[0]),'Who receives the action?');assert.equal(builderGroupLabel(groups[1]),'Change the action');
+ assert.deepEqual(groups[0].choices.map(c=>c.selected),[true,false]);assert.deepEqual(groups[1].choices.map(c=>c.selected),[false,true]);
+ assert.deepEqual(groups[0].choices[1].words,[]);assert.deepEqual(groups[1].choices[1].words,['amare']);
+});

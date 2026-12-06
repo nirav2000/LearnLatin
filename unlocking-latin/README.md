@@ -1,4 +1,4 @@
-# Unlocking Latin v1.1.3
+# Unlocking Latin v1.1.4
 
 Original adult beginner course inspired by incremental sentence construction, not a reproduction of a published course. Hosted independently at `/LearnLatin/unlocking-latin/`, with its own storage, route, manifest and service-worker scope. No modifications to Sai's learner data.
 
@@ -28,3 +28,7 @@ Corrected the two negative-want transfer models to use nōn volō; nōlō remain
 ## v1.1.3 — Another way and why
 
 Correct feedback shows the exact learner expression first, then at most one curated alternative with a concise rule when available. Negative-want examples can introduce nōlō as an optional discovery (also accepted for I do not want); the canonical curriculum continues to require only taught forms. Other examples explain meaning-preserving word order or implied subjects. Previously completed cards display the same feedback; wrong answers are not crowded with alternatives. No score, storage, or account changes.
+
+## v1.1.4 — Visible sentence-builder choices
+
+The dropdown is replaced by Latin word cards with contextual English glosses and grouped, visible choice chips. Each substitution updates the entire expression, its translation and changed-word highlight, without advancing or scoring the teaching card. Available choices remain existing authored practice expressions or independently demonstrated prior ones; no untaught words or reserved transfer prompts are generated. This is single-component substitution, not arbitrary combinations of all chips.

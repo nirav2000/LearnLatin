@@ -55,9 +55,9 @@ export function unlockedCount(events,course=null){const canonical=course?new Map
 function changeSize(a,b){a=normalize(a).split(" ");b=normalize(b).split(" ");let l=0,r=0;while(l<Math.min(a.length,b.length)&&a[l]===b[l])l++;while(r<Math.min(a.length,b.length)-l&&a[a.length-1-r]===b[b.length-1-r])r++;return{shared:l+r,a:a.length-l-r,b:b.length-l-r}}
 // Only authored practice rows or independently demonstrated earlier models; no reserved transfer rows.
 export function builderChoices(course,events,block){
- const base=practiceRows(block)[0],pool=[...practiceRows(block)],all=blocksOf(course),prior=all.slice(0,all.findIndex(b=>b.id===block.id));
+ const base=practiceRows(block)[0],all=blocksOf(course),prior=all.slice(0,all.findIndex(b=>b.id===block.id)),known=introducedForms(course,events);for(const w of Object.keys(block.forms||{}))known.add(normalize(w));const pool=practiceRows(block).filter(r=>!missingForms(r,known).length);
  for(const b of prior){const keys=distinctKeys(events,b);pool.push(...practiceRows(b).filter(r=>keys.has(productionKey(r))))}
- const seen=new Set([productionKey(base)]),choices=[base];for(const r of pool){const k=productionKey(r),c=changeSize(base.la,r.la);if(seen.has(k)||!c.shared||c.a>1||c.b>1)continue;seen.add(k);choices.push(r);if(choices.length===6)break}return choices
+ const seen=new Set([productionKey(base)]),choices=[base];for(const r of pool){const k=productionKey(r),c=changeSize(base.la,r.la);if(seen.has(k)||missingForms(r,known).length||!c.shared||c.a>1||c.b>1)continue;seen.add(k);choices.push(r);if(choices.length===6)break}return choices
 }
 export function rapidRows(course,events,limit=8){const list=[],seen=new Set(),all=effectiveEvents(events),known=introducedForms(course,all);for(const b of blocksOf(course)){if(taughtAt(all,b)===null)continue;for(const row of practiceRows(b)){const k=productionKey(row);if(seen.has(k)||missingForms(row,known).length)continue;seen.add(k);const h=all.filter(e=>(e.kind==="rapid"||e.kind==="answer")&&normalize(e.model)===k),last=byTime(h).at(-1);list.push({block:b,row,last:last?.at||0,again:last?.kind==="rapid"&&last.result==="again"})}}return list.sort((a,b)=>Number(b.again)-Number(a.again)||a.last-b.last||a.row.id.localeCompare(b.row.id)).slice(0,limit)}
 

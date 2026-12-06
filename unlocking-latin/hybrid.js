@@ -52,3 +52,31 @@ export function readPrefs(storage){try{const p=JSON.parse(storage.getItem("unloc
 export function writePrefs(storage,prefs){try{storage.setItem("unlocking-latin:ui:v1",JSON.stringify(prefs))}catch{}}
 export function changes(a,b){a=String(a).split(/\s+/);b=String(b).split(/\s+/);let l=0,r=0;while(l<Math.min(a.length,b.length)&&a[l]===b[l])l++;while(r<Math.min(a.length,b.length)-l&&a[a.length-1-r]===b[b.length-1-r])r++;return{from:a.slice(l,a.length-r),to:b.slice(l,b.length-r),prefix:l,suffix:r}}
 export function swapLabel(a,b){const c=changes(a.la,b.la);return c.from.length&&c.to.length?"Replace "+c.from.join(" ")+" with "+c.to.join(" "):c.to.length?"Add "+c.to.join(" "):c.from.length?"Remove "+c.from.join(" "):"Original expression"}
+
+
+// Group single-component substitutions by the position they change in the
+// original sentence. Options are existing authored/known complete expressions,
+// not a free Cartesian product of fragments.
+export function builderGroups(base,options,selected){
+ const groups=new Map();
+ for(const row of options){
+  if(row.id===base.id)continue;
+  const c=changes(base.la,row.la);
+  if(!c.from.length&&!c.to.length)continue;
+  const key=c.prefix+":"+c.from.length;
+  if(!groups.has(key))groups.set(key,{key,from:c.from,position:c.prefix,choices:[{id:base.id,words:c.from,selected:true,row:base}]});
+  const g=groups.get(key);
+  g.choices.push({id:row.id,words:c.to,selected:row.id===selected.id,row});
+ }
+ for(const g of groups.values())g.choices[0].selected=!g.choices.slice(1).some(c=>c.selected);
+ return [...groups.values()].sort((a,b)=>a.position-b.position);
+}
+export function builderGroupLabel(group){
+ const clean=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ const words=group.from.map(clean),alternatives=group.choices.flatMap(c=>c.words.map(clean));
+ if(words.length===0)return alternatives.includes("non")?"Make it negative":"Add a component";
+ if(words.length===1&&["volo","possum","nolo","debeo"].includes(words[0]))return "Change the intention";
+ if(words.length===1&&["amare","videre","audire","portare","ire","legere","scribere","dormire","discere","ambulare"].includes(words[0]))return "Change the action";
+ if(words.length===1&&words[0]==="te")return "Who receives the action?";
+ return "Change "+group.from.join(" ");
+}
